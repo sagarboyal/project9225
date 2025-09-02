@@ -9,6 +9,10 @@ spring:
     mongodb:
       uri: ${MONGODB_URI}
 
+  app:
+    jwtSecret: ${JWT_SECRET}
+    jwtExpirationMs: ${JWT_EXP_TIME}
+
 management:
   endpoints:
     web:

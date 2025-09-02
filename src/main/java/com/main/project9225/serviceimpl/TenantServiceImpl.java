@@ -14,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -24,6 +25,7 @@ import java.util.List;
 public class TenantServiceImpl implements TenantService {
 
     private final TenantRepository tenantRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public TenantResponse saveTenant(TenantRequest request) {
@@ -31,9 +33,10 @@ public class TenantServiceImpl implements TenantService {
            throw  new APIException("organisation with this email already exists");
        }
         Tenant data = convertToDocument(request);
-        data.setRole(Role.ADMIN);
+        data.setRole(Role.ROLE_ADMIN);
         data.setCreatedAt(Instant.now());
         data.setUpdatedAt(Instant.now());
+        data.setPassword(passwordEncoder.encode(data.getPassword()));
 
         data = tenantRepository.save(data);
         return convertToResponse(data);
@@ -64,7 +67,7 @@ public class TenantServiceImpl implements TenantService {
         }
 
         if (request.getPassword() != null && !request.getPassword().trim().isEmpty()) {
-            data.setPassword(request.getPassword());
+            data.setPassword(passwordEncoder.encode(request.getPassword()));
         }
         data.setUpdatedAt(Instant.now());
 
@@ -83,6 +86,12 @@ public class TenantServiceImpl implements TenantService {
     @Override
     public TenantResponse getTenant(String tenantId) {
         return convertToResponse(getTenetById(tenantId));
+    }
+
+    @Override
+    public TenantResponse getTenantByEmail(String email) {
+        return convertToResponse(tenantRepository.findByEmail(email)
+        .orElseThrow(() -> new APIException("Email not found")));
     }
 
     @Override

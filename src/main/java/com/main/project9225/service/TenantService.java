@@ -11,5 +11,6 @@ public interface TenantService {
     TenantResponse updateTenant(TenantUpdateRequest request);
     TenantResponse deleteTenant(String tenantId);
     TenantResponse getTenant(String tenantId);
+    TenantResponse getTenantByEmail(String email);
     PagedResponse<TenantResponse> getTenants(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
 }
