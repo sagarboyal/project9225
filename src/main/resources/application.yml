@@ -1,0 +1,16 @@
+server:
+  port: ${PORT:8888}
+
+spring:
+  application:
+    name: project9225
+
+  data:
+    mongodb:
+      uri: ${MONGODB_URI}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: ${ENDPOINT_EXPOSER:health,info}
